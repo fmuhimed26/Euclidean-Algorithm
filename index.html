@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دليل شامل لخوارزمية إقليدس (Euclidean Algorithm)</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-2: #10b981;
+            --border: #334155;
+            --code-bg: #0b1120;
+            --heading: #f1f5f9;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --divisor-color: #8b5cf6;
+                --dividend-color: #60a5fa;
+            --remainder-color: #f59e0b;
+            --gcd-color: #10b981;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', 'Cairo', system-ui, sans-serif;
+            line-height: 1.8;
+            scroll-behavior: smooth;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* الهيدر */
+        header {
+            text-align: center;
+            padding: 40px 0;
+            margin-bottom: 30px;
+            border-bottom: 3px solid var(--accent);
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), transparent);
+            border-radius: 0 0 20px 20px;
+        }
+        
+        .title {
+            font-size: 3rem;
+            color: var(--heading);
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            color: var(--muted);
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        /* التنقل */
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 30px 0;
+            padding: 15px;
+            background: var(--card);
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            justify-content: center;
+        }
+        
+        .nav-tab {
+            padding: 12px 25px;
+            background: var(--bg);
+            border: 2px solid var(--border);
+            color: var(--text);
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            text-align: center;
+            min-width: 120px;
+        }
+        
+        .nav-tab:hover {
+            background: var(--accent);
+            transform: translateY(-3px);
+            border-color: var(--accent);
+        }
+        
+        .nav-tab.active {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+        
+        /* المحتوى */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* البطاقات */
+        .section {
+            background: var(--card);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 25px 0;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .section h2 {
+            color: var(--accent);
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--accent);
+        }
+        
+        .section h3 {
+            color: var(--accent-2);
+            font-size: 1.4rem;
+            margin: 25px 0 15px;
+        }
+        
+        /* الكود */
+        .code-block {
+            background: var(--code-bg);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            overflow-x: auto;
+            border-left: 5px solid var(--accent);
+            direction: ltr;
+        }
+        
+        .code-line {
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #e6edf3;
+            margin: 5px 0;
+            white-space: pre;
+            position: relative;
+        }
+        
+        .comment {
+            color: #6ee7b7;
+        }
+        
+        .keyword {
+            color: #f472b6;
+        }
+        
+        .class {
+            color: #60a5fa;
+        }
+        
+        .method {
+            color: #c4b5fd;
+        }
+        
+        .string {
+            color: #fbbf24;
+        }
+        
+        .number {
+            color: #34d399;
+        }
+        
+        /* المخططات */
+        .diagram {
+            background: var(--bg);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 25px;
+            margin: 25px 0;
+            text-align: center;
+        }
+        
+        /* تصور خوارزمية إقليدس */
+        .euclid-visual {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(59, 130, 246, 0.1);
+            border-radius: 10px;
+        }
+        
+        .euclid-step {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            padding: 15px;
+            background: var(--card);
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+        
+        .step-number {
+            display: inline-block;
+            background: var(--accent);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            margin-left: 10px;
+        }
+        
+        .number-box {
+            background: var(--divisor-color);
+            color: white;
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .number-box.remainder {
+            background: var(--remainder-color);
+        }
+        
+        .number-box.gcd {
+            background: var(--gcd-color);
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+        }
+        
+        .operator {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent);
+        }
+        
+        .division-line {
+            width: 200px;
+            height: 2px;
+            background: var(--border);
+            margin: 10px auto;
+        }
+        
+        /* أزرار التحكم */
+        .simulate-btn {
+            background: linear-gradient(135deg, var(--accent), #2563eb);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 5px;
+            transition: all 0.3s;
+            min-width: 110px;
+        }
+        
+        .simulate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
+        }
+        
+        .simulate-btn:active {
+            transform: translateY(-1px);
+        }
+        
+        .simulate-btn:disabled {
+            background: var(--muted);
+            cursor: not-allowed;
+            transform: none;
+            opacity: 0.5;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 20px 0;
+        }
+        
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(59, 130, 246, 0.1);
+            padding: 10px 15px;
+            border-radius: 50px;
+            margin: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .speed-control label {
+            color: var(--accent);
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        .speed-control input[type="range"] {
+            width: 130px;
+            cursor: pointer;
+        }
+        
+        .speed-control span {
+            font-size: 0.9rem;
+            min-width: 100px;
+            text-align: center;
+        }
+        
+        .algorithm-properties {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .property-card {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .property-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .property-title {
+            color: var(--accent);
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 12px;
+            background: var(--card);
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .legend-color {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+        
+        .legend-text {
+            font-size: 0.85rem;
+        }
+        
+        /* مثال تفاعلي */
+        .interactive-example {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1));
+            border: 2px solid var(--accent);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 25px 0;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        
+        .input-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .input-box input {
+            width: 100px;
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        .input-box label {
+            color: var(--accent);
+            font-weight: bold;
+        }
+        
+        .result-box {
+            background: var(--gcd-color);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px auto;
+            max-width: 300px;
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+        }
+        
+        /* الفوتر */
+        footer {
+            text-align: center;
+            padding: 40px 0;
+            margin-top: 50px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+        }
+        
+        /* متجاوب */
+        @media (max-width: 768px) {
+            .title { font-size: 2rem; }
+            .section { padding: 20px; }
+            .section h2 { font-size: 1.5rem; }
+            .section h3 { font-size: 1.2rem; }
+            
+            .nav-tab { 
+                min-width: 100px; 
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+            
+            .code-line { 
+                font-size: 0.85rem;
+            }
+            
+            .number-box { 
+                width: 60px; 
+                height: 60px;
+                font-size: 1rem;
+            }
+            
+            .simulate-btn {
+                min-width: 100px;
+                padding: 10px 15px;
+                font-size: 0.85rem;
+            }
+            
+            .legend-item {
+                padding: 4px 10px;
+                font-size: 0.8rem;
+            }
+            
+            .legend-color {
+                width: 16px;
+                height: 16px;
+            }
+            
+            .input-box input {
+                width: 80px;
+                font-size: 1rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container { padding: 10px; }
+            .title { font-size: 1.6rem; }
+            .subtitle { font-size: 1rem; }
+            
+            .section { 
+                padding: 15px;
+                margin: 15px 0;
+            }
+            
+            .section h2 { 
+                font-size: 1.3rem;
+                margin-bottom: 20px;
+                padding-bottom: 10px;
+            }
+            
+            .section h3 {
+                font-size: 1.1rem;
+            }
+            
+            .nav-tabs { 
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .nav-tab { 
+                width: 100%; 
+                margin: 0;
+            }
+            
+            .number-box { 
+                width: 50px; 
+                height: 50px;
+                font-size: 0.9rem;
+            }
+            
+            .controls { 
+                flex-direction: column; 
+                align-items: center; 
+            }
+            
+            .simulate-btn { 
+                width: 100%; 
+                max-width: 300px; 
+                margin: 5px 0;
+            }
+            
+            .speed-control {
+                padding: 8px 12px;
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .speed-control input[type="range"] {
+                width: 100%;
+                max-width: 200px;
+            }
+            
+            .algorithm-properties {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .legend {
+                gap: 10px;
+            }
+            
+            .legend-item {
+                padding: 3px 8px;
+                font-size: 0.75rem;
+            }
+            
+            .interactive-example {
+                padding: 20px;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 class="title">🔢 دليل شامل لخوارزمية إقليدس</h1>
+            <p class="subtitle">خوارزمية إيجاد القاسم المشترك الأكبر (GCD) بين عددين</p>
+        </header>
+
+        <!-- قائمة التنقل -->
+        <div class="nav-tabs">
+            <div class="nav-tab active" data-tab="intro">مقدمة</div>
+            <div class="nav-tab" data-tab="algorithm">كيف تعمل</div>
+            <div class="nav-tab" data-tab="simulation">محاكاة</div>
+            <div class="nav-tab" data-tab="implementation">تنفيذ</div>
+            <div class="nav-tab" data-tab="extra">معلومات إضافية</div>
+        </div>
+
+        <!-- 1. مقدمة -->
+        <div class="tab-content active" id="intro">
+            <div class="section">
+                <h2>🎯 ما هي خوارزمية إقليدس؟</h2>
+                <p>خوارزمية إقليدس هي خوارزمية فعالة لإيجاد <strong>القاسم المشترك الأكبر (GCD)</strong> لعددين صحيحين. سميت نسبة إلى عالم الرياضيات اليوناني إقليدس الذي وصفها في كتابه "الأصول" حوالي عام 300 قبل الميلاد.</p>
+                
+                <div class="algorithm-properties">
+                    <div class="property-card">
+                        <div class="property-icon">⚡</div>
+                        <div class="property-title">كفاءة عالية</div>
+                        <div>أحد أقدم الخوارزميات المعروفة</div>
+                    </div>
+                    <div class="property-card">
+                        <div class="property-icon">🎯</div>
+                        <div class="property-title">فكرة بسيطة</div>
+                        <div>تعتمد على مبدأ القسمة المتكررة</div>
+                    </div>
+                    <div class="property-card">
+                        <div class="property-icon">📐</div>
+                        <div class="property-title">هندسية الأصل</div>
+                        <div>نشأت من مشاكل هندسية</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🔍 ما هو القاسم المشترك الأكبر (GCD)؟</h2>
+                <p><strong>القاسم المشترك الأكبر (Greatest Common Divisor)</strong> لأعدادين هو أكبر عدد صحيح يقسم كلا العددين دون باقي.</p>
+                
+                <div class="diagram">
+                    <h3>مثال: GCD(48, 18)</h3>
+                    <div style="display: flex; justify-content: center; gap: 30px; margin: 20px 0;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 1.5rem; font-weight: bold; color: var(--accent);">48</div>
+                            <div style="color: var(--muted); font-size: 0.9rem;">قواسم: 1, 2, 3, 4, 6, 8, 12, 16, 24, 48</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 1.5rem; font-weight: bold; color: var(--accent);">18</div>
+                            <div style="color: var(--muted); font-size: 0.9rem;">قواسم: 1, 2, 3, 6, 9, 18</div>
+                        </div>
+                    </div>
+                    <div style="background: var(--gcd-color); color: white; padding: 15px; border-radius: 8px; margin: 15px auto; max-width: 200px;">
+                        <div style="font-size: 1.2rem; font-weight: bold;">القاسم المشترك الأكبر = 6</div>
+                        <div style="font-size: 0.9rem;">أكبر قاسم مشترك بين 48 و 18</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="interactive-example">
+                <h2>🎮 جربها بنفسك!</h2>
+                <p>أدخل عددين لترى القاسم المشترك الأكبر لهما:</p>
+                
+                <div class="input-group">
+                    <div class="input-box">
+                        <label for="num1">العدد الأول</label>
+                        <input type="number" id="num1" value="48" min="1" max="1000">
+                    </div>
+                    
+                    <div style="font-size: 2rem; color: var(--accent); font-weight: bold;">و</div>
+                    
+                    <div class="input-box">
+                        <label for="num2">العدد الثاني</label>
+                        <input type="number" id="num2" value="18" min="1" max="1000">
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin: 20px 0;">
+                    <button class="simulate-btn" onclick="calculateInteractiveGCD()">
+                        🧮 احسب GCD
+                    </button>
+                </div>
+                
+                <div id="interactive-result" class="result-box">
+                    GCD(48, 18) = 6
+                </div>
+                
+                <p style="text-align: center; color: var(--muted);">
+                    يمكنك تغيير الأرقام وحساب القاسم المشترك الأكبر لأي عددين
+                </p>
+            </div>
+        </div>
+
+        <!-- 2. كيف تعمل -->
+        <div class="tab-content" id="algorithm">
+            <div class="section">
+                <h2>🔧 فكرة خوارزمية إقليدس الأساسية</h2>
+                <p>تعتمد الخوارزمية على مبدأ رياضي بسيط:</p>
+                
+                <div class="diagram" style="text-align: center; padding: 30px;">
+                    <div style="font-size: 1.8rem; color: var(--accent); font-weight: bold; margin-bottom: 20px;">
+                        GCD(a, b) = GCD(b, a % b)
+                    </div>
+                    <p>حيث a % b هو باقي قسمة a على b</p>
+                    <p>نستمر في هذه العملية حتى يصبح الباقي صفراً</p>
+                </div>
+                
+                <h3>📝 خطوات الخوارزمية</h3>
+                
+                <div class="euclid-step">
+                    <span class="step-number">1</span>
+                    <strong>ابدأ بالعددين a و b (حيث a ≥ b)</strong>
+                </div>
+                
+                <div class="euclid-step">
+                    <span class="step-number">2</span>
+                    <strong>احسب باقي القسمة: r = a % b</strong>
+                </div>
+                
+                <div class="euclid-step">
+                    <span class="step-number">3</span>
+                    <strong>إذا كان r = 0، إذن b هو الـ GCD</strong>
+                </div>
+                
+                <div class="euclid-step">
+                    <span class="step-number">4</span>
+                    <strong>إذا كان r ≠ 0، عوّض a = b و b = r</strong>
+                </div>
+                
+                <div class="euclid-step">
+                    <span class="step-number">5</span>
+                    <strong>ارجع إلى الخطوة 2</strong>
+                </div>
+                
+                <h3>🔍 مثال تفصيلي: GCD(48, 18)</h3>
+                <div class="euclid-visual" id="algorithm-visual">
+                    <div class="euclid-step">
+                        <div class="number-box">48</div>
+                        <div>÷</div>
+                        <div class="number-box">18</div>
+                        <div>=</div>
+                        <div>2</div>
+                        <div style="color: var(--muted);">باقي</div>
+                        <div class="number-box remainder">12</div>
+                    </div>
+                    
+                    <div class="euclid-step">
+                        <div class="number-box">18</div>
+                        <div>÷</div>
+                        <div class="number-box remainder">12</div>
+                        <div>=</div>
+                        <div>1</div>
+                        <div style="color: var(--muted);">باقي</div>
+                        <div class="number-box remainder">6</div>
+                    </div>
+                    
+                    <div class="euclid-step">
+                        <div class="number-box">12</div>
+                        <div>÷</div>
+                        <div class="number-box remainder">6</div>
+                        <div>=</div>
+                        <div>2</div>
+                        <div style="color: var(--muted);">باقي</div>
+                        <div class="number-box remainder">0</div>
+                    </div>
+                    
+                    <div class="euclid-step" style="background: rgba(16, 185, 129, 0.1);">
+                        <div style="font-size: 1.2rem; color: var(--success);">✅ الباقي أصبح صفراً</div>
+                        <div style="font-weight: bold; margin-right: 10px;">إذن GCD =</div>
+                        <div class="number-box gcd">6</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. محاكاة -->
+        <div class="tab-content" id="simulation">
+            <div class="section">
+                <h2>🎮 محاكاة حية لخوارزمية إقليدس</h2>
+                
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--divisor-color);"></div>
+                        <div class="legend-text">المقسوم</div>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--dividend-color);"></div>
+                        <div class="legend-text">المقسوم عليه</div>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--remainder-color);"></div>
+                        <div class="legend-text">الباقي</div>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--gcd-color);"></div>
+                        <div class="legend-text">الـ GCD النهائي</div>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <button class="simulate-btn" id="euclid-start-btn">▶️ بدء المحاكاة</button>
+                    <button class="simulate-btn" id="euclid-next-btn">⏭️ خطوة تالية</button>
+                    <button class="simulate-btn" id="euclid-pause-btn" style="display: none;">⏸️ إيقاف مؤقت</button>
+                    <button class="simulate-btn" id="euclid-reset-btn">🔄 إعادة تعيين</button>
+                </div>
+                
+                <div class="speed-control">
+                    <label for="euclid-speed-slider">سرعة المحاكاة:</label>
+                    <input type="range" id="euclid-speed-slider" min="500" max="3000" value="1500" step="100">
+                    <span id="euclid-speed-value">1500 مللي ثانية</span>
+                </div>
+                
+                <div class="interactive-example">
+                    <h3>📊 حالة الخوارزمية</h3>
+                    <div id="simulation-visual" style="min-height: 200px;">
+                        <!-- سيتم ملؤه بالجافاسكريبت -->
+                    </div>
+                    <div id="simulation-status" style="margin: 20px 0; padding: 15px; background: var(--card); border-radius: 8px;">
+                        <strong>الحالة:</strong> جاهز للبدء...
+                    </div>
+                    <div id="simulation-steps" style="font-weight: bold; color: var(--accent); text-align: center;">
+                        الخطوة: 0 | a = 48 | b = 18
+                    </div>
+                </div>
+                
+                <div id="simulation-explanation" style="background: rgba(59, 130, 246, 0.1); padding: 20px; border-radius: 10px; margin-top: 20px;">
+                    <h4>📝 شرح العملية:</h4>
+                    <p id="current-explanation">انقر على "بدء المحاكاة" لرؤية الخوارزمية تعمل خطوة بخطوة.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. تنفيذ -->
+        <div class="tab-content" id="implementation">
+            <div class="section">
+                <h2>💻 تنفيذ خوارزمية إقليدس</h2>
+                
+                <h3>التنفيذ الأساسي في C#</h3>
+                <div class="code-block">
+                    <div class="code-line"><span class="keyword">public static int</span> <span class="method">EuclideanGCD</span>(<span class="keyword">int</span> a, <span class="keyword">int</span> b)</div>
+                    <div class="code-line">{</div>
+                    <div class="code-line">    <span class="comment">// نستخدم القيمة المطلقة للتأكد من أن الأرقام موجبة</span></div>
+                    <div class="code-line">    a = Math.Abs(a);</div>
+                    <div class="code-line">    b = Math.Abs(b);</div>
+                    <div class="code-line">    </div>
+                    <div class="code-line">    <span class="comment">// نستمر حتى يصبح b صفراً</span></div>
+                    <div class="code-line">    <span class="keyword">while</span> (b != 0)</div>
+                    <div class="code-line">    {</div>
+                    <div class="code-line">        <span class="keyword">int</span> remainder = a % b;  <span class="comment">// حساب الباقي</span></div>
+                    <div class="code-line">        a = b;                     <span class="comment">// المقسوم عليه يصبح مقسوماً</span></div>
+                    <div class="code-line">        b = remainder;             <span class="comment">// الباقي يصبح مقسوماً عليه</span></div>
+                    <div class="code-line">    }</div>
+                    <div class="code-line">    </div>
+                    <div class="code-line">    <span class="keyword">return</span> a;  <span class="comment">// a هو الـ GCD النهائي</span></div>
+                    <div class="code-line">}</div>
+                </div>
+                
+                <h3>📝 مثال عملي: إيجاد القاسم المشترك الأكبر</h3>
+                <div class="code-block">
+                    <div class="code-line"><span class="keyword">using</span> System;</div>
+                    <div class="code-line"></div>
+                    <div class="code-line"><span class="keyword">class</span> <span class="class">Program</span></div>
+                    <div class="code-line">{</div>
+                    <div class="code-line">    <span class="comment">// دالة خوارزمية إقليدس</span></div>
+                    <div class="code-line">    <span class="keyword">static int</span> <span class="method">FindGCD</span>(<span class="keyword">int</span> a, <span class="keyword">int</span> b)</div>
+                    <div class="code-line">    {</div>
+                    <div class="code-line">        <span class="keyword">while</span> (b != 0)</div>
+                    <div class="code-line">        {</div>
+                    <div class="code-line">            <span class="keyword">int</span> temp = b;</div>
+                    <div class="code-line">            b = a % b;</div>
+                    <div class="code-line">            a = temp;</div>
+                    <div class="code-line">        }</div>
+                    <div class="code-line">        <span class="keyword">return</span> a;</div>
+                    <div class="code-line">    }</div>
+                    <div class="code-line">    </div>
+                    <div class="code-line">    <span class="keyword">static void</span> <span class="method">Main</span>()</div>
+                    <div class="code-line">    {</div>
+                    <div class="code-line">        Console.WriteLine(<span class="string">"🔢 إيجاد القاسم المشترك الأكبر باستخدام خوارزمية إقليدس"</span>);</div>
+                    <div class="code-line">        Console.WriteLine(<span class="string">"================================================"</span>);</div>
+                    <div class="code-line">        </div>
+                    <div class="code-line">        <span class="comment">// مثال 1: أعداد موجبة</span></div>
+                    <div class="code-line">        <span class="keyword">int</span> num1 = 48, num2 = 18;</div>
+                    <div class="code-line">        <span class="keyword">int</span> gcd1 = FindGCD(num1, num2);</div>
+                    <div class="code-line">        Console.WriteLine(<span class="string">$"GCD(<span class="number">{num1}</span>, <span class="number">{num2}</span>) = <span class="number">{gcd1}</span>"</span>);</div>
+                    <div class="code-line">        </div>
+                    <div class="code-line">        <span class="comment">// مثال 2: أعداد أولية نسبياً</span></div>
+                    <div class="code-line">        <span class="keyword">int</span> num3 = 17, num4 = 13;</div>
+                    <div class="code-line">        <span class="keyword">int</span> gcd2 = FindGCD(num3, num4);</div>
+                    <div class="code-line">        Console.WriteLine(<span class="string">$"GCD(<span class="number">{num3}</span>, <span class="number">{num4}</span>) = <span class="number">{gcd2}</span>"</span>);</div>
+                    <div class="code-line">        </div>
+                    <div class="code-line">        <span class="comment">// مثال 3: أحد العددين صفر</span></div>
+                    <div class="code-line">        <span class="keyword">int</span> num5 = 0, num6 = 15;</div>
+                    <div class="code-line">        <span class="keyword">int</span> gcd3 = FindGCD(num5, num6);</div>
+                    <div class="code-line">        Console.WriteLine(<span class="string">$"GCD(<span class="number">{num5}</span>, <span class="number">{num6}</span>) = <span class="number">{gcd3}</span>"</span>);</div>
+                    <div class="code-line">        </div>
+                    <div class="code-line">        <span class="comment">// مثال 4: أعداد كبيرة</span></div>
+                    <div class="code-line">        <span class="keyword">int</span> num7 = 1071, num8 = 462;</div>
+                    <div class="code-line">        <span class="keyword">int</span> gcd4 = FindGCD(num7, num8);</div>
+                    <div class="code-line">        Console.WriteLine(<span class="string">$"GCD(<span class="number">{num7}</span>, <span class="number">{num8}</span>) = <span class="number">{gcd4}</span>"</span>);</div>
+                    <div class="code-line">    }</div>
+                    <div class="code-line">}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. معلومات إضافية -->
+        <div class="tab-content" id="extra">
+            <div class="section">
+                <h2>📚 معلومات إضافية</h2>
+                
+                <h3>✅ المزايا</h3>
+                <div class="algorithm-properties">
+                    <div class="property-card" style="background: rgba(16, 185, 129, 0.1);">
+                        <div class="property-icon">⚡</div>
+                        <div class="property-title">كفاءة عالية</div>
+                        <div>سريعة جداً حتى مع الأعداد الكبيرة</div>
+                    </div>
+                    <div class="property-card" style="background: rgba(16, 185, 129, 0.1);">
+                        <div class="property-icon">🧠</div>
+                        <div class="property-title">بسيطة</div>
+                        <div>سهلة الفهم والتنفيذ</div>
+                    </div>
+                    <div class="property-card" style="background: rgba(16, 185, 129, 0.1);">
+                        <div class="property-icon">💾</div>
+                        <div class="property-title">ذاكرة قليلة</div>
+                        <div>لا تحتاج إلى مصفوفات أو هياكل معقدة</div>
+                    </div>
+                    <div class="property-card" style="background: rgba(16, 185, 129, 0.1);">
+                        <div class="property-icon">🎯</div>
+                        <div class="property-title">مضمونة</div>
+                        <div>تتوقف دائماً وتعيد النتيجة الصحيحة</div>
+                    </div>
+                </div>
+                
+                <h3>❌ العيوب</h3>
+                <div class="algorithm-properties">
+                    <div class="property-card" style="background: rgba(239, 68, 68, 0.1);">
+                        <div class="property-icon">⚠️</div>
+                        <div class="property-title">عملية القسمة</div>
+                        <div>تستخدم عملية القسمة التي قد تكون بطيئة</div>
+                    </div>
+                    <div class="property-card" style="background: rgba(239, 68, 68, 0.1);">
+                        <div class="property-icon">🔢</div>
+                        <div class="property-title">لعددين فقط</div>
+                        <div>تتعامل مع عددين فقط في كل مرة</div>
+                    </div>
+                    <div class="property-card" style="background: rgba(239, 68, 68, 0.1);">
+                        <div class="property-icon">📊</div>
+                        <div class="property-title">غير مناسبة لـ</div>
+                        <div>ليست مثالية لجميع أنواع المسائل</div>
+                    </div>
+                    <div class="property-card" style="background: rgba(239, 68, 68, 0.1);">
+                        <div class="property-icon">🔄</div>
+                        <div class="property-title">تكرارية</div>
+                        <div>قد تتطلب عدة تكرارات للأعداد الكبيرة</div>
+                    </div>
+                </div>
+                
+                <h3>🎯 الحالات الخاصة</h3>
+                
+                <div class="diagram">
+                    <h4>1. عندما يكون أحد العددين صفراً</h4>
+                    <p>|GCD(a, 0) = |a (القيمة المطلقة لـ a)</p>
+                    <p><strong>مثال:</strong> GCD(15, 0) = 15</p>
+                </div>
+                
+                <div class="diagram">
+                    <h4>2. عندما يكون كلا العددين صفراً</h4>
+                    <p>GCD(0, 0) غير معرّف رياضيًا (أو 0 في بعض التعريفات)</p>
+                    <p><strong>ملاحظة:</strong> يجب معالجة هذه الحالة في الكود</p>
+                </div>
+                
+                <div class="diagram">
+                    <h4>3. عندما يكون العددان متساويين</h4>
+                    <p>|GCD(a, a) = |a</p>
+                    <p><strong>مثال:</strong> GCD(7, 7) = 7</p>
+                </div>
+                
+                <div class="diagram">
+                    <h4>4. عندما يكون أحد العددين مضاعفاً للآخر</h4>
+                    <p>إذا كان b يقسم a، فإن |GCD(a, b) = |b</p>
+                    <p><strong>مثال:</strong> GCD(20, 5) = 5</p>
+                </div>
+                
+                <h3>🔍 نصائح عملية</h3>
+                <div class="algorithm-properties">
+                    <div class="property-card">
+                        <div class="property-icon">💡</div>
+                        <div class="property-title">التحقق من المدخلات</div>
+                        <div>تأكد من معالجة الحالات الخاصة</div>
+                    </div>
+                    <div class="property-card">
+                        <div class="property-icon">🎯</div>
+                        <div class="property-title">الاستخدام الأمثل</div>
+                        <div>مثالية لإيجاد القاسم المشترك الأكبر لعددين</div>
+                    </div>
+                    <div class="property-card">
+                        <div class="property-icon">⚠️</div>
+                        <div class="property-title">الحدود</div>
+                        <div>لا تستخدمها لمسائل تتطلب أكثر من GCD</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>📚 دليل شامل لخوارزمية إقليدس | Fidaa Muhimed</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabs = document.querySelectorAll('.nav-tab');
+            const contents = document.querySelectorAll('.tab-content');
+            
+            // دالة للتبديل بين التبويبات
+            function switchTab(tabId) {
+                tabs.forEach(t => t.classList.remove('active'));
+                contents.forEach(c => c.classList.remove('active'));
+                
+                document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+                document.getElementById(tabId).classList.add('active');
+                
+                // إذا كنا في تبويب المحاكاة، نعيد تعيين المحاكاة
+                if (tabId === 'simulation') {
+                    resetEuclidSimulation();
+                }
+            }
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    switchTab(this.getAttribute('data-tab'));
+                });
+            });
+            
+            // دالة حساب GCD للتفاعل في المقدمة
+            window.calculateInteractiveGCD = function() {
+                const num1 = parseInt(document.getElementById('num1').value);
+                const num2 = parseInt(document.getElementById('num2').value);
+                
+                if (isNaN(num1) || isNaN(num2)) {
+                    alert('الرجاء إدخال أعداد صحيحة');
+                    return;
+                }
+                
+                const gcd = calculateGCD(num1, num2);
+                document.getElementById('interactive-result').innerHTML = 
+                    `GCD(${num1}, ${num2}) = ${gcd}`;
+            };
+            
+            // دالة حساب GCD
+            function calculateGCD(a, b) {
+                a = Math.abs(a);
+                b = Math.abs(b);
+                
+                while (b !== 0) {
+                    let temp = b;
+                    b = a % b;
+                    a = temp;
+                }
+                
+                return a;
+            }
+            
+            // إعداد محاكاة خوارزمية إقليدس
+            let euclidA = 48;
+            let euclidB = 18;
+            let euclidSteps = [];
+            let currentStepIndex = 0;
+            let isEuclidSorting = false;
+            let euclidInterval;
+            let euclidSpeed = 1500;
+            
+            // توليد خطوات الخوارزمية
+            function generateEuclidSteps(a, b) {
+                const steps = [];
+                let step = 1;
+                
+                // تأكد من أن a >= b
+                if (a < b) {
+                    [a, b] = [b, a];
+                }
+                
+                steps.push({
+                    step: step++,
+                    a: a,
+                    b: b,
+                    operation: 'البداية',
+                    remainder: null,
+                    gcd: null,
+                    description: `بدأنا بالعددين ${a} و ${b}`
+                });
+                
+                while (b !== 0) {
+                    const remainder = a % b;
+                    const quotient = Math.floor(a / b);
+                    
+                    steps.push({
+                        step: step++,
+                        a: a,
+                        b: b,
+                        quotient: quotient,
+                        remainder: remainder,
+                        operation: 'قسمة',
+                        gcd: null,
+                        description: `${a} ÷ ${b} = ${quotient} مع باقي ${remainder}`
+                    });
+                    
+                    // الخطوة التالية
+                    a = b;
+                    b = remainder;
+                    
+                    if (b !== 0) {
+                        steps.push({
+                            step: step++,
+                            a: a,
+                            b: b,
+                            operation: 'تحديث',
+                            remainder: null,
+                            gcd: null,
+                            description: `نضع a = ${a}, b = ${b} للمقارنة التالية`
+                        });
+                    }
+                }
+                
+                // الخطوة الأخيرة: إيجاد الـ GCD
+                steps.push({
+                    step: step,
+                    a: a,
+                    b: 0,
+                    operation: 'نتيجة',
+                    remainder: 0,
+                    gcd: a,
+                    description: `الباقي أصبح صفراً، إذن GCD = ${a}`
+                });
+                
+                return steps;
+            }
+            
+            // عرض خطوة المحاكاة
+            function renderEuclidStep(stepIndex) {
+                const visual = document.getElementById('simulation-visual');
+                const steps = euclidSteps[stepIndex];
+                
+                if (!steps) return;
+                
+                visual.innerHTML = '';
+                
+                if (Array.isArray(steps)) {
+                    // حالة متعددة الخطوات
+                    steps.forEach(step => {
+                        visual.appendChild(createStepElement(step));
+                    });
+                } else {
+                    // حالة خطوة واحدة
+                    visual.appendChild(createStepElement(steps));
+                }
+                
+                // تحديث حالة المحاكاة
+                document.getElementById('simulation-status').innerHTML = 
+                    `<strong>الحالة:</strong> ${steps.description}`;
+                
+                document.getElementById('simulation-steps').textContent = 
+                    `الخطوة: ${currentStepIndex + 1}/${euclidSteps.length} | a = ${steps.a} | b = ${steps.b}`;
+                
+                updateEuclidExplanation(steps);
+            }
+            
+// إنشاء عنصر الخطوة
+function createStepElement(step) {
+    const stepDiv = document.createElement('div');
+    stepDiv.className = 'euclid-step';
+    
+    if (step.gcd !== null) {
+        stepDiv.style.background = 'rgba(16, 185, 129, 0.1)';
+    }
+    
+    let content = '';
+    
+    if (step.operation === 'البداية') {
+        content = `
+            <span class="step-number">${step.step}</span>
+            <div class="number-box" style="background: var(--divisor-color);">${step.a}</div>
+            <div style="color: var(--accent); font-weight: bold;">و</div>
+            <div class="number-box" style="background: var(--dividend-color);">${step.b}</div>
+            <div style="margin-right: 20px; font-weight: bold;">${step.description}</div>
+        `;
+    } else if (step.operation === 'قسمة') {
+        content = `
+            <span class="step-number">${step.step}</span>
+            <div class="number-box" style="background: var(--divisor-color);">${step.a}</div>
+            <div style="color: var(--accent); font-weight: bold;">÷</div>
+            <div class="number-box" style="background: var(--dividend-color);">${step.b}</div>
+            <div style="color: var(--accent); font-weight: bold;">=</div>
+            <div style="font-weight: bold;">${step.quotient}</div>
+            <div style="color: var(--muted);">باقي</div>
+            <div class="number-box remainder">${step.remainder}</div>
+        `;
+    } else if (step.operation === 'تحديث') {
+        content = `
+            <span class="step-number">${step.step}</span>
+            <div style="font-weight: bold; margin-right: 20px;">${step.description}</div>
+        `;
+    } else if (step.operation === 'نتيجة') {
+        content = `
+            <span class="step-number">${step.step}</span>
+            <div style="color: var(--success); font-weight: bold; font-size: 1.2rem;">✅ ${step.description}</div>
+            <div style="font-weight: bold; margin-right: 20px;">إذن GCD =</div>
+            <div class="number-box gcd">${step.gcd}</div>
+        `;
+    }
+    
+    stepDiv.innerHTML = content;
+    return stepDiv;
+}
+            
+            // تحديث الشرح
+            function updateEuclidExplanation(step) {
+                const explanation = document.getElementById('current-explanation');
+                
+                if (step.operation === 'البداية') {
+                    explanation.innerHTML = `
+                        <strong>بدأنا الخوارزمية:</strong><br>
+                        • لدينا العددين ${step.a} و ${step.b}<br>
+                        • نريد إيجاد القاسم المشترك الأكبر لهما<br>
+                        • سنطبق القانون: GCD(a, b) = GCD(b, a mod b)
+                    `;
+                } else if (step.operation === 'قسمة') {
+                    explanation.innerHTML = `
+                        <strong>عملية القسمة:</strong><br>
+                        • ${step.a} ÷ ${step.b} = ${step.quotient} مع باقي ${step.remainder}<br>
+                        • إذا كان الباقي ≠ 0، نستمر في الخوارزمية<br>
+                        • إذا كان الباقي = 0، نكون قد وجدنا الـ GCD
+                    `;
+                } else if (step.operation === 'تحديث') {
+                    explanation.innerHTML = `
+                        <strong>تحديث القيم:</strong><br>
+                        • نجعل a = ${step.a} (المقسوم عليه السابق)<br>
+                        • نجعل b = ${step.b} (الباقي السابق)<br>
+                        • نعود ونطبق نفس العملية على القيم الجديدة
+                    `;
+                } else if (step.operation === 'نتيجة') {
+                    explanation.innerHTML = `
+                        <strong>اكتشاف الـ GCD:</strong><br>
+                        • الباقي أصبح صفراً، إذن توقفت الخوارزمية<br>
+                        • المقسوم عليه الأخير (${step.gcd}) هو القاسم المشترك الأكبر<br>
+                        • تحقق: ${step.gcd} يقسم كلا العددين الأصليين دون باقي
+                    `;
+                }
+            }
+            
+            // تنفيذ خطوة المحاكاة
+            function performEuclidStep() {
+                if (currentStepIndex < euclidSteps.length - 1) {
+                    currentStepIndex++;
+                    renderEuclidStep(currentStepIndex);
+                } else {
+                    clearInterval(euclidInterval);
+                    isEuclidSorting = false;
+                    document.getElementById('euclid-start-btn').style.display = 'none';
+                    document.getElementById('euclid-pause-btn').style.display = 'none';
+                    document.getElementById('euclid-next-btn').disabled = true;
+                }
+            }
+            
+            // إعادة تعيين المحاكاة
+            function resetEuclidSimulation() {
+                clearInterval(euclidInterval);
+                isEuclidSorting = false;
+                euclidA = 48;
+                euclidB = 18;
+                currentStepIndex = 0;
+                euclidSteps = generateEuclidSteps(euclidA, euclidB);
+                
+                document.getElementById('euclid-start-btn').style.display = 'inline-block';
+                document.getElementById('euclid-pause-btn').style.display = 'none';
+                document.getElementById('euclid-next-btn').disabled = false;
+                
+                renderEuclidStep(currentStepIndex);
+            }
+            
+            // تهيئة المحاكاة
+            resetEuclidSimulation();
+            
+            // أحداث الأزرار
+            document.getElementById('euclid-start-btn').addEventListener('click', function() {
+                if (!isEuclidSorting) {
+                    isEuclidSorting = true;
+                    this.style.display = 'none';
+                    document.getElementById('euclid-pause-btn').style.display = 'inline-block';
+                    euclidInterval = setInterval(performEuclidStep, euclidSpeed);
+                }
+            });
+            
+            document.getElementById('euclid-pause-btn').addEventListener('click', function() {
+                if (isEuclidSorting) {
+                    isEuclidSorting = false;
+                    clearInterval(euclidInterval);
+                    this.style.display = 'none';
+                    document.getElementById('euclid-start-btn').style.display = 'inline-block';
+                }
+            });
+            
+            document.getElementById('euclid-next-btn').addEventListener('click', function() {
+                if (isEuclidSorting) {
+                    clearInterval(euclidInterval);
+                    isEuclidSorting = false;
+                    document.getElementById('euclid-pause-btn').style.display = 'none';
+                    document.getElementById('euclid-start-btn').style.display = 'inline-block';
+                }
+                
+                if (currentStepIndex < euclidSteps.length - 1) {
+                    performEuclidStep();
+                }
+            });
+            
+            document.getElementById('euclid-reset-btn').addEventListener('click', resetEuclidSimulation);
+            
+            // التحكم في السرعة
+            const euclidSpeedSlider = document.getElementById('euclid-speed-slider');
+            const euclidSpeedValue = document.getElementById('euclid-speed-value');
+            
+            euclidSpeedSlider.addEventListener('input', function() {
+                euclidSpeed = parseInt(this.value);
+                euclidSpeedValue.textContent = euclidSpeed + ' مللي ثانية';
+                
+                if (isEuclidSorting) {
+                    clearInterval(euclidInterval);
+                    euclidInterval = setInterval(performEuclidStep, euclidSpeed);
+                }
+            });
+            
+            // جعل دالة التبديل متاحة عالمياً
+            window.switchToTab = switchTab;
+        });
+    </script>
+</body>
+</html>
